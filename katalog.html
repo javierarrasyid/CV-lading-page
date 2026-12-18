@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aneka Kue Pilihan</title>
+
+  <!-- Font Nunito (cadangan: font bawaan HP/laptop jika internet lambat) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* ---------- Warna (sama dengan desain-katalog.md) ---------- */
+    :root {
+      --latar: #FFF8F0;
+      --kartu: #FFFFFF;
+      --tinta: #3B2A20;
+      --redup: #6B5547;
+      --garis: #E8DCCB;
+      --foto: #EDE4DA;
+      --aksen: #B4481F;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--latar);
+      color: var(--tinta);
+      font-family: "Nunito", system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .halaman {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px 12px 40px;
+    }
+
+    .judul { margin: 0; font-size: 26px; font-weight: 800; }
+    .jumlah { margin: 4px 0 16px; color: var(--redup); font-size: 14px; min-height: 20px; }
+
+    /* ---------- Daftar kartu: 1 / 2 / 3 / 4 kolom sesuai lebar layar ---------- */
+    .grid {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 339px) { .grid { grid-template-columns: 1fr; } }
+    @media (min-width: 600px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 16px; } }
+    @media (min-width: 900px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+
+    /* ---------- Kartu produk ---------- */
+    .kartu {
+      display: flex;
+      flex-direction: column;
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .kartu-foto {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: contain;   /* foto tampil utuh, tidak dipotong */
+      background: var(--foto);
+    }
+
+    /* Pengganti foto jika gambar tidak bisa dimuat */
+    .foto-kosong {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      text-align: center;
+      color: var(--redup);
+      font-size: 14px;
+    }
+
+    .kartu-isi { padding: 10px 12px 14px; }
+
+    .kartu-harga {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--aksen);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kartu-nama {
+      margin: 4px 0 2px;
+      font-size: 16px;
+      font-weight: 600;
+      /* batasi nama maksimal 2 baris */
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .kartu-kategori {
+      margin: 0;
+      font-size: 14px;
+      color: var(--redup);
+      text-transform: capitalize;
+    }
+
+    /* ---------- Tombol pesan WhatsApp ---------- */
+    .tombol-wa {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      margin: auto 12px 14px;   /* auto di atas: tombol selalu menempel di dasar kartu */
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: #15803D;
+      color: #FFFFFF;
+      font-weight: 800;
+      line-height: 1.2;
+      text-align: center;
+      text-decoration: none;
+    }
+    .tombol-wa:hover { background: #166534; }
+    .tombol-wa:focus-visible { outline: 3px solid var(--tinta); outline-offset: 2px; }
+
+    /* ---------- Loading: kartu kerangka yang berkedip pelan ---------- */
+    .kerangka { animation: napas 1.6s ease-in-out infinite; }
+    @keyframes napas { 50% { opacity: 0.55; } }
+    @media (prefers-reduced-motion: reduce) { .kerangka { animation: none; } }
+
+    .bar { height: 14px; border-radius: 6px; background: var(--foto); margin-top: 8px; }
+    .bar-harga { height: 20px; width: 55%; margin-top: 0; }
+    .bar-pendek { width: 40%; }
+
+    .pesan-status { margin: 0 0 12px; color: var(--redup); }
+
+    .pembuka { margin: 6px 0 8px; color: var(--redup); max-width: 60ch; }
+
+    /* ---------- Link kembali ke index.html ---------- */
+    .kembali {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      margin-bottom: 4px;
+      color: var(--aksen);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .kembali:hover { text-decoration: underline; }
+    .kembali:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+
+    /* ---------- Pencarian dan filter ---------- */
+    .kontrol {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .kontrol input,
+    .kontrol select {
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--garis);
+      border-radius: 10px;
+      background: var(--kartu);
+      color: var(--tinta);
+      font: inherit;
+    }
+    .kontrol input { flex: 1 1 260px; }
+    .kontrol select { flex: 0 1 220px; }
+    .kontrol input:focus-visible,
+    .kontrol select:focus-visible { outline: 3px solid var(--aksen); outline-offset: 2px; }
+
+    .kosong {
+      margin: 32px 0;
+      text-align: center;
+      color: var(--redup);
+      font-size: 18px;
+    }
+
+    /* ---------- Error dan daftar kosong ---------- */
+    .pesan-tengah {
+      max-width: 420px;
+      margin: 48px auto;
+      text-align: center;
+    }
+    .pesan-tengah h2 { margin: 0 0 8px; font-size: 20px; }
+    .pesan-tengah p { margin: 0 0 20px; color: var(--redup); }
+
+    .tombol {
+      min-height: 48px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--aksen);
+      color: #FFFFFF;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .tombol:focus-visible { outline: 3px solid var(--tinta); outline-offset: 3px; }
+  </style>
+</head>
+
+<body>
+  <!-- React akan menggambar seluruh halaman di dalam div ini -->
+  <div id="root"></div>
+
+  <!-- React 18.3.1 dan Babel dimuat dari unpkg (tidak perlu install apa pun) -->
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
+
+  <!-- type="text/babel" membuat Babel mengubah JSX di bawah ini menjadi JavaScript biasa -->
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const API_URL = "https://dummyjson.com/c/c71a-e4ab-465e-83b5";
+
+    // Nomor WhatsApp toko (format internasional, tanpa + dan tanpa 0 di depan)
+    const NOMOR_WA = "62881080684322";
+
+    // Mengubah angka 65000 menjadi tulisan "Rp65.000"
+    // (kalau harga di API Anda dalam dolar, ganti jadi: "$" + angka)
+    function formatHarga(angka) {
+      return "Rp" + angka.toLocaleString("id-ID");
+    }
+
+    // Membaca merek produk dengan aman.
+    // Kalau produk tidak punya merek (kosong / tidak ada), hasilnya "" dan tidak error.
+    function ambilMerek(product) {
+      return product.brand ? String(product.brand).trim() : "";
+    }
+
+    // Judul dan kalimat pembuka, dipakai di semua tampilan
+    function KepalaHalaman() {
+      return (
+        <>
+          <h1 className="judul">Aneka Kue Pilihan</h1>
+          <p className="pembuka">Cari kue sesuai selera Anda. Ketik nama kue atau pilih merek.</p>
+        </>
+      );
+    }
+
+    // ---------- Satu kartu = satu produk ----------
+    // "product" adalah data satu produk yang dikirim oleh App lewat props
+    function ProductCard({ product }) {
+      // Ingatan kecil milik kartu ini: apakah fotonya gagal dimuat?
+      const [fotoGagal, setFotoGagal] = useState(false);
+
+      const adaFoto = product.thumbnail && !fotoGagal;
+
+      // Pesan berisi nama produk. encodeURIComponent mengubah spasi, koma, tanda tanya,
+      // dan karakter khusus (misalnya &) agar aman di dalam URL
+      const pesan = "Halo, saya mau pesan " + product.title + ". Apakah masih tersedia?";
+      const linkWa = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesan);
+
+      return (
+        <li className="kartu">
+          {adaFoto ? (
+            <img
+              className="kartu-foto"
+              src={product.thumbnail}
+              alt={product.title}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setFotoGagal(true)}
+            />
+          ) : (
+            <div className="kartu-foto foto-kosong">Foto belum tersedia</div>
+          )}
+          <div className="kartu-isi">
+            <p className="kartu-harga">{formatHarga(product.price)}</p>
+            <h2 className="kartu-nama">{product.title}</h2>
+            <p className="kartu-kategori">{product.category.replace(/-/g, " ")}</p>
+          </div>
+          <a
+            className="tombol-wa"
+            href={linkWa}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Pesan lewat WhatsApp
+          </a>
+        </li>
+      );
+    }
+
+    // ---------- Kartu kerangka (tampil saat loading) ----------
+    function KartuKerangka() {
+      return (
+        <li className="kartu kerangka">
+          <div className="kartu-foto" />
+          <div className="kartu-isi">
+            <div className="bar bar-harga" />
+            <div className="bar" />
+            <div className="bar bar-pendek" />
+          </div>
+        </li>
+      );
+    }
+
+    // ---------- Komponen utama ----------
+    function App() {
+      // Tiga "ingatan" halaman ini:
+      const [products, setProducts] = useState([]);   // daftar produk dari API
+      const [loading, setLoading] = useState(true);   // apakah masih menunggu?
+      const [error, setError] = useState(null);       // apakah ada masalah?
+      const [kataCari, setKataCari] = useState("");                    // isi kolom pencarian
+      const [merekDipilih, setMerekDipilih] = useState("semua");       // pilihan dropdown merek
+
+      // Dijalankan satu kali, tepat setelah halaman pertama kali tampil
+      useEffect(() => {
+        async function loadProducts() {
+          try {
+            const res = await fetch(API_URL);
+
+            // fetch tidak otomatis gagal untuk status 404/500, jadi kita cek sendiri
+            if (!res.ok) {
+              throw new Error("Server menjawab dengan status " + res.status);
+            }
+
+            const data = await res.json();
+
+            // Pastikan daftar produk benar-benar ada di data.products
+            if (!Array.isArray(data.products)) {
+              throw new Error("Daftar produk tidak ditemukan di data.products");
+            }
+
+            setProducts(data.products);
+          } catch (err) {
+            console.error("Gagal mengambil produk:", err);
+            setError(err);
+          } finally {
+            setLoading(false);   // berhasil atau gagal, menunggu sudah selesai
+          }
+        }
+
+        loadProducts();
+      }, []);   // [] artinya: jalankan sekali saja
+
+      // Kondisi 1: masih loading
+      if (loading) {
+        return (
+          <main className="halaman">
+            <a className="kembali" href="index.html">← Kembali ke beranda</a>
+            <KepalaHalaman />
+            <p className="jumlah" />
+            <p className="pesan-status" role="status">
+              Sebentar ya, kue-kuenya sedang disiapkan…
+            </p>
+            <ul className="grid" aria-hidden="true">
+              {Array.from({ length: 8 }, (_, i) => (
+                <KartuKerangka key={i} />
+              ))}
+            </ul>
+          </main>
+        );
+      }
+
+      // Kondisi 2: gagal
+      if (error) {
+        return (
+          <main className="halaman">
+            <a className="kembali" href="index.html">← Kembali ke beranda</a>
+            <KepalaHalaman />
+            <div className="pesan-tengah" role="alert">
+              <h2>Kue-kuenya belum bisa ditampilkan</h2>
+              <p>Sepertinya sinyal internet Anda sedang bermasalah. Coba lagi sebentar lagi, ya.</p>
+              <button className="tombol" onClick={() => window.location.reload()}>
+                Coba lagi
+              </button>
+            </div>
+          </main>
+        );
+      }
+
+      // Kondisi 3: berhasil, tapi daftarnya kosong
+      if (products.length === 0) {
+        return (
+          <main className="halaman">
+            <a className="kembali" href="index.html">← Kembali ke beranda</a>
+            <KepalaHalaman />
+            <div className="pesan-tengah">
+              <h2>Belum ada kue untuk ditampilkan</h2>
+              <p>Silakan kembali lagi nanti.</p>
+            </div>
+          </main>
+        );
+      }
+
+      // Kondisi 4: berhasil. Saring data yang SUDAH diambil (tanpa fetch ulang)
+      const kataKecil = kataCari.trim().toLowerCase();
+
+      // Daftar merek unik untuk isi dropdown (produk tanpa merek dilewati)
+      const daftarMerek = [...new Set(products.map(ambilMerek).filter(Boolean))];
+
+      const hasil = products.filter((product) => {
+        const cocokNama = product.title.toLowerCase().includes(kataKecil);
+        const cocokMerek =
+          merekDipilih === "semua" || ambilMerek(product) === merekDipilih;
+        return cocokNama && cocokMerek;   // keduanya harus cocok
+      });
+
+      return (
+        <main className="halaman">
+          <a className="kembali" href="index.html">← Kembali ke beranda</a>
+          <KepalaHalaman />
+          <p className="jumlah">{hasil.length} kue</p>
+
+          <div className="kontrol">
+            <input
+              type="search"
+              value={kataCari}
+              onChange={(e) => setKataCari(e.target.value)}
+              placeholder="Cari kue…"
+              aria-label="Cari kue berdasarkan nama"
+            />
+            <select
+              value={merekDipilih}
+              onChange={(e) => setMerekDipilih(e.target.value)}
+              aria-label="Filter merek"
+            >
+              <option value="semua">Semua merek</option>
+              {daftarMerek.map((merek) => (
+                <option key={merek} value={merek}>
+                  {merek}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {hasil.length === 0 ? (
+            <p className="kosong" role="status">Produk tidak ditemukan</p>
+          ) : (
+            <ul className="grid">
+              {hasil.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </ul>
+          )}
+        </main>
+      );
+    }
+
+    // Pasang App ke dalam <div id="root">
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
